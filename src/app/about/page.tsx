@@ -25,9 +25,6 @@ export default async function About() {
         <div className="bio-panel">
           <Prose markdown={data.home.about} links={links} />
           <Socials />
-          <a className="contact-email" href="mailto:donghyun.jeong.main@gmail.com">
-            donghyun.jeong.main@gmail.com
-          </a>
         </div>
       </section>
     </main>

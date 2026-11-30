@@ -26,6 +26,12 @@ export function Socials() {
           <span>{s.name}</span>
         </a>
       ))}
+      <a className="contact-email" href="mailto:donghyun.jeong.main@gmail.com">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M3 4h18a1 1 0 0 1 1 1v14a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V5a1 1 0 0 1 1-1Zm1 2 8 6 8-6H4Zm16 2.5-8 6-8-6V18h16V8.5Z" />
+        </svg>
+        <span>donghyun.jeong.main@gmail.com</span>
+      </a>
     </div>
   );
 }

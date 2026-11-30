@@ -266,12 +266,9 @@ section {
   transition: color 0.2s;
 }
 .contact-email {
-  display: inline-block;
-  color: var(--muted);
-  font-size: 12.8px;
+  min-width: 0;
   overflow-wrap: anywhere;
 }
-.contact-email:hover,
 .social-links a:hover {
   color: var(--ink);
 }
@@ -583,6 +580,16 @@ section {
   }
   .not-found {
     padding-top: 60px;
+  }
+}
+@media (max-width: 480px) {
+  .social-links {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    row-gap: 0;
+  }
+  .social-links svg {
+    flex-shrink: 0;
   }
 }
 @media (max-width: 359px) {
