@@ -480,7 +480,7 @@ section {
 }
 @media (max-width: 767px) {
   :root {
-    --header-height: 64px;
+    --header-height: 52px;
   }
   .site-header nav {
     gap: 16px;
@@ -497,7 +497,10 @@ section {
   }
   .hero figcaption {
     font-size: clamp(6.4px, 2.08vw, 8.8px);
-    margin-top: 8px;
+    margin-top: 6px;
+  }
+  .hero + .thoughts {
+    margin-top: 24px;
   }
   .text-section {
     margin-top: 64px;
@@ -540,7 +543,7 @@ section {
   }
   .article-list a {
     display: block;
-    padding-block: 15px;
+    padding-block: 8px;
   }
   .article-list a > span {
     display: block;
