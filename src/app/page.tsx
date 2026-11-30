@@ -15,8 +15,7 @@ export default async function Home() {
       <section id="top" aria-label="바닷가의 수도승" className="hero">
         <Artwork src={data.home.image} />
       </section>
-      <section id="thoughts" className="text-section thoughts">
-        <h2>thoughts</h2>
+      <section id="thoughts" className="text-section thoughts" aria-label="글 목록">
         <ul className="article-list">
           {articles.map((a) => (
             <li key={a.id}>
