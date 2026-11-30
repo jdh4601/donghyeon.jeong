@@ -34,7 +34,6 @@ published: true
 
 현재 나와있는 AI 기반 패턴 생성 연구들을 간단하게 정리해보았다.
 
-> [!summary]
 > | 논문 | 학회 | 한 줄 요약 | 링크 |
 > |---|---|---|---|
 > | ChatGarment | CVPR 2025 | VLM이 옷 스펙 JSON을 말하면 GarmentCode가 패턴을 그린다 | [arXiv](https://arxiv.org/abs/2412.17811) |
