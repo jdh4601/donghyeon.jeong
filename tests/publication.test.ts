@@ -16,14 +16,14 @@ test("only explicitly published notes and their used images survive each export"
   const dir = mkdtempSync(path.join(tmpdir(), "publication-"));
   const vault = path.join(dir, "vault");
   mkdirSync(vault);
+  const attachmentDir = path.join(dir, "shared");
+  mkdirSync(attachmentDir);
   const publish = () =>
-    execFileSync(process.execPath, [
-      "--import",
-      "tsx",
-      "scripts/publish.ts",
-      vault,
-      dir,
-    ]);
+    execFileSync(
+      process.execPath,
+      ["--import", "tsx", "scripts/publish.ts", vault, dir],
+      { env: { ...process.env, OBSIDIAN_ATTACHMENT_DIR: attachmentDir } },
+    );
   try {
     for (const [name, value] of [
       ["public", "true"],
@@ -38,7 +38,7 @@ test("only explicitly published notes and their used images survive each export"
       );
     }
     for (const name of ["used.png", "unused.png"])
-      writeFileSync(path.join(vault, name), name);
+      writeFileSync(path.join(attachmentDir, name), name);
     publish();
     const articles = path.join(dir, "content/articles");
     const images = path.join(dir, "public/published-media");

@@ -19,6 +19,8 @@ function walk(dir: string): string[] {
   });
 }
 const files = walk(root);
+const attachmentDir = process.env.OBSIDIAN_ATTACHMENT_DIR;
+const attachments = attachmentDir ? walk(attachmentDir) : [];
 const notes = files
   .filter((file) => file.endsWith(".md"))
   .flatMap((file) => {
@@ -66,7 +68,12 @@ for (const note of notes) {
     return matches.length === 1 ? matches[0] : undefined;
   }
   function imageUrl(target: string) {
-    const file = resolveFile(target, files);
+    const file =
+      resolveFile(target, files) ??
+      attachments.find(
+        (candidate) => candidate === path.resolve(root, "..", target),
+      ) ??
+      resolveFile(target, attachments);
     if (!file || !/\.(png|jpe?g|gif|webp|avif)$/i.test(file))
       throw Error(
         "Missing or unsupported image in " + note.file + ": " + target,
