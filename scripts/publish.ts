@@ -1,0 +1,145 @@
+// Export only explicitly published notes and their referenced local images.
+import fs from "node:fs";
+import path from "node:path";
+import { createHash } from "node:crypto";
+import { unified } from "unified";
+import remarkParse from "remark-parse";
+import remarkGfm from "remark-gfm";
+import { visit } from "unist-util-visit";
+import { stringify } from "yaml";
+import { splitNote } from "../src/lib/frontmatter";
+
+const root = fs.realpathSync(process.argv[2]);
+const output = process.argv[3] ?? ".";
+function walk(dir: string): string[] {
+  return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
+    if (entry.name.startsWith(".")) return [];
+    const file = path.join(dir, entry.name);
+    return entry.isDirectory() ? walk(file) : entry.isFile() ? [file] : [];
+  });
+}
+const files = walk(root);
+const notes = files
+  .filter((file) => file.endsWith(".md"))
+  .flatMap((file) => {
+    const { properties: p, markdown } = splitNote(
+      fs.readFileSync(file, "utf8"),
+    );
+    if (p.published !== true) return [];
+    const title = p.title ?? path.basename(file, ".md");
+    const slug =
+      p.slug ??
+      path
+        .basename(file, ".md")
+        .normalize("NFC")
+        .replace(/[^\p{L}\p{N}_-]+/gu, "-")
+        .replace(/^-|-$/g, "");
+    if (
+      typeof title !== "string" ||
+      !title.trim() ||
+      typeof slug !== "string" ||
+      !/^[\p{L}\p{N}_-]+$/u.test(slug)
+    )
+      throw Error("Invalid title or slug: " + file);
+    const date = p.date ?? null;
+    if (
+      date !== null &&
+      (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date))
+    )
+      throw Error("Invalid date: " + file);
+    return [{ file, title, slug, date, markdown }];
+  });
+if (new Set(notes.map((n) => n.slug.toLowerCase())).size !== notes.length)
+  throw Error("Duplicate article slug");
+const articles = new Map<string, string>();
+const media = new Map<string, Buffer>();
+for (const note of notes) {
+  function resolveFile(target: string, candidates: string[]) {
+    const local = path.resolve(path.dirname(note.file), target);
+    const exact = candidates.find(
+      (f) => f === local || f === path.resolve(root, target),
+    );
+    if (exact) return exact;
+    const matches = candidates.filter(
+      (f) => path.basename(f).normalize() === target.normalize(),
+    );
+    return matches.length === 1 ? matches[0] : undefined;
+  }
+  function imageUrl(target: string) {
+    const file = resolveFile(target, files);
+    if (!file || !/\.(png|jpe?g|gif|webp|avif)$/i.test(file))
+      throw Error(
+        "Missing or unsupported image in " + note.file + ": " + target,
+      );
+    const bytes = fs.readFileSync(file);
+    const name =
+      createHash("sha256").update(bytes).digest("hex") +
+      path.extname(file).toLowerCase();
+    media.set(name, bytes);
+    return "/published-media/" + name;
+  }
+  const edits: { start: number; end: number; value: string }[] = [];
+  const tree = unified().use(remarkParse).use(remarkGfm).parse(note.markdown);
+  visit(tree, (node) => {
+    const start = node.position?.start.offset;
+    const end = node.position?.end.offset;
+    if (start === undefined || end === undefined) return;
+    const source = note.markdown.slice(start, end);
+    if (node.type === "image" && !/^(https?:\/\/|\/)/i.test(node.url)) {
+      edits.push({
+        start,
+        end,
+        value:
+          "![" +
+          (node.alt ?? "").replace(/[\[\]\\]/g, "\\$&") +
+          "](" +
+          imageUrl(decodeURIComponent(node.url)) +
+          ")",
+      });
+    }
+    if (node.type !== "text") return;
+    for (const match of source.matchAll(
+      /(?<!\\)(!?)\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,
+    )) {
+      const [, embed, target, alias] = match;
+      const label = (alias ?? target).replace(/[\[\]\\]/g, "\\$&");
+      const file = resolveFile(
+        target.replace(/\.md$/, "") + ".md",
+        notes.map((n) => n.file),
+      );
+      const dest =
+        notes.find((n) => n.file === file) ??
+        notes.find((n) => n.title === target);
+      const value = embed
+        ? "![" + label + "](" + imageUrl(target) + ")"
+        : dest
+          ? "[" + label + "](/thoughts/" + dest.slug + ")"
+          : label;
+      edits.push({
+        start: start + match.index,
+        end: start + match.index + match[0].length,
+        value,
+      });
+    }
+  });
+  let body = note.markdown;
+  for (const edit of edits.reverse())
+    body = body.slice(0, edit.start) + edit.value + body.slice(edit.end);
+  articles.set(
+    note.slug + ".md",
+    "---\n" +
+      stringify({ title: note.title, date: note.date, published: true }) +
+      "---\n" +
+      body,
+  );
+}
+function mirror(dir: string, items: Map<string, string> | Map<string, Buffer>) {
+  fs.mkdirSync(dir, { recursive: true });
+  for (const [name, data] of items)
+    fs.writeFileSync(path.join(dir, name), data);
+  for (const name of fs.readdirSync(dir))
+    if (name !== ".gitkeep" && !items.has(name))
+      fs.unlinkSync(path.join(dir, name));
+}
+mirror(path.join(output, "content/articles"), articles);
+mirror(path.join(output, "public/published-media"), media);

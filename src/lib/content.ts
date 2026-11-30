@@ -1,49 +1,34 @@
 import { cache } from "react";
-import snapshot from "@/content/snapshot.json";
-import type { ContentSnapshot } from "./types";
-import { listState, readState } from "./store";
-import { compactId } from "./types";
+import { readFile, readdir } from "node:fs/promises";
+import path from "node:path";
+import home from "@/content/home.json";
+import { splitNote } from "./frontmatter";
 
-export const getContent = cache(async (): Promise<ContentSnapshot> => {
-  const stored = await readState<ContentSnapshot>("content");
-  const baseline = stored ?? (snapshot as ContentSnapshot);
-  // A live integration must complete its first publication review before serving content.
-  if (process.env.NOTION_TOKEN && !stored)
-    return {
-      ...baseline,
-      home: {
-        ...baseline.home,
-        image: "",
-        intro: "",
-        about: "",
-        manifesto: [],
-      },
-      articles: [],
-    };
-  const restrictions = new Set(
-    (await listState("restricted:")).map((k) => k.slice("restricted:".length)),
+export const getContent = cache(async () => {
+  const dir = path.join(process.cwd(), "content/articles");
+  const entries = await readdir(dir).catch((error: NodeJS.ErrnoException) => {
+    if (error.code === "ENOENT") return [];
+    throw error;
+  });
+  const notes = await Promise.all(
+    entries
+      .filter((name) => name.endsWith(".md"))
+      .map(async (name) => {
+        const { properties, markdown } = splitNote(
+          await readFile(path.join(dir, name), "utf8"),
+        );
+        const slug = name.slice(0, -3);
+        return {
+          id: slug,
+          slug,
+          title: String(properties.title),
+          date: properties.date as string | null,
+          published: properties.published === true,
+          markdown,
+        };
+      }),
   );
-  const root = compactId(
-    process.env.NOTION_ROOT_PAGE_ID ?? "40b0690db3a68060bfdac09e21781e4f",
-  );
-  if (restrictions.has(root))
-    return {
-      ...baseline,
-      home: {
-        ...baseline.home,
-        image: "",
-        intro: "",
-        about: "",
-        manifesto: [],
-      },
-      articles: [],
-    };
-  return {
-    ...baseline,
-    articles: baseline.articles.filter(
-      (a) => !restrictions.has(compactId(a.id)),
-    ),
-  };
+  return { home, articles: notes.filter((note) => note.published) };
 });
 
 export function siteUrl() {

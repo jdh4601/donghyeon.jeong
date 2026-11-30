@@ -21,7 +21,6 @@ import {
 } from "../src/lib/store";
 import { Prose, normalizeQuotes } from "../src/components/prose";
 import { sortArticles, type ContentSnapshot } from "../src/lib/types";
-import { getContent } from "../src/lib/content";
 
 test("webhook signature rejects tampering and malformed values", () => {
   const raw = '{"id":"test"}';
@@ -225,7 +224,7 @@ test("durable queue, full sync, unpublishing and failure recovery", async () => 
     await enqueueSync("event-1");
     assert.equal((await listState("job:")).length, 0);
     await hideDeletedPage("test-page");
-    assert.equal((await getContent()).articles.length, 0);
+    assert.ok(await readState("restricted:testpage"));
     published = false;
     await enqueueSync("event-2");
     await processQueue();

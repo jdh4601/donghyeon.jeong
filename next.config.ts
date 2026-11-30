@@ -2,7 +2,10 @@ import type { NextConfig } from "next";
 const config: NextConfig = {
   poweredByHeader: false,
   distDir: process.env.NEXT_BUILD_DIR || ".next",
-  outputFileTracingIncludes: { "/media/*": ["./src/content/media/*"] },
+  outputFileTracingIncludes: {
+    "/*": ["./content/articles/*.md"],
+    "/media/*": ["./src/content/media/*"],
+  },
   outputFileTracingExcludes: {
     "*": [
       "./.data/**",
