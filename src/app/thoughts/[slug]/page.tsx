@@ -7,10 +7,20 @@ import { siteUrl } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
+async function findPublishedArticle(routeSlug: string) {
+  let slug: string;
+  try {
+    slug = decodeURIComponent(routeSlug).normalize("NFC");
+  } catch {
+    return undefined;
+  }
+  const { articles } = await getContent();
+  return articles.find(article => article.published && article.slug.normalize("NFC") === slug);
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const { articles } = await getContent();
-  const a = articles.find((a) => a.slug === slug && a.published);
+  const a = await findPublishedArticle(slug);
   if (!a) return { title: "글을 찾을 수 없습니다", robots: { index: false } };
   const description = a.markdown
     .replace(/<[^>]+>|[>#*\[\]()`]/g, "")
@@ -29,9 +39,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 export default async function ArticlePage({ params }: Props) {
   const { slug } = await params;
-  const { articles } = await getContent();
-  const a = articles.find((a) => a.slug === slug && a.published);
+  const a = await findPublishedArticle(slug);
   if (!a) notFound();
+  const { articles } = await getContent();
   const links = Object.fromEntries(
     articles
       .filter((a) => a.published)
