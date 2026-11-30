@@ -126,7 +126,7 @@ section {
   margin-right: 0;
 }
 .site-header a:hover,
-.site-header a.is-active {
+.site-header a[aria-current="page"] {
   color: var(--ink);
 }
 .home {
@@ -265,6 +265,13 @@ section {
   font-size: 12.8px;
   transition: color 0.2s;
 }
+.contact-email {
+  display: inline-block;
+  color: var(--muted);
+  font-size: 12.8px;
+  overflow-wrap: anywhere;
+}
+.contact-email:hover,
 .social-links a:hover {
   color: var(--ink);
 }
@@ -273,8 +280,20 @@ section {
   height: 15px;
   fill: currentColor;
 }
+.profile-page {
+  padding-block: 28px 72px;
+}
+.profile-page > h1:not(.sr-only) {
+  margin-bottom: 28px;
+}
+.hero + .thoughts {
+  margin-top: 32px;
+}
 .principles {
   list-style: none;
+}
+.bio-panel,
+.principles {
   padding: 20px 32px;
   margin: 0;
   background: var(--surface);
@@ -508,6 +527,7 @@ section {
     font-size: 28px;
     top: -7px;
   }
+  .bio-panel,
   .principles {
     padding: 14px 20px;
   }

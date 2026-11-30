@@ -7,7 +7,16 @@ test("home serves the real content and all 22 articles are reachable", async () 
   assert.equal(response.status, 200);
   const html = await response.text();
   assert.match(html, /바닷가의 수도승/);
-  assert.match(html, /Manifesto/);
+  assert.match(html, /id="thoughts"/);
+  assert.doesNotMatch(html, /class="(?:bio-panel|principles)"/);
+  for (const [path, panel] of [
+    ["/about", "bio-panel"],
+    ["/manifesto", "principles"],
+  ]) {
+    const page = await fetch(base + path);
+    assert.equal(page.status, 200);
+    assert.ok((await page.text()).includes(`class="${panel}"`));
+  }
   const links = [
     ...new Set(
       [...html.matchAll(/href="(\/thoughts\/[^"#?]+)"/g)].map((m) => m[1]),
@@ -57,5 +66,5 @@ test("sitemap contains the expected site and article URLs", async () => {
   const response = await fetch(base + "/sitemap.xml");
   assert.equal(response.status, 200);
   const text = await response.text();
-  assert.equal((text.match(/<loc>/g) ?? []).length, 23);
+  assert.equal((text.match(/<loc>/g) ?? []).length, 25);
 });

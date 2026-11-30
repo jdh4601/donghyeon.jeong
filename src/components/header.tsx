@@ -1,64 +1,41 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { useEffect } from "react";
 
 const items = [
-  { id: "top", label: "Donghyeon Jeong" },
-  { id: "about", label: "about" },
-  { id: "manifesto", label: "manifesto" },
-  { id: "thoughts", label: "thoughts" },
+  { href: "/", label: "Donghyeon Jeong" },
+  { href: "/about", label: "about" },
+  { href: "/manifesto", label: "manifesto" },
 ];
+
 export function Header() {
   const pathname = usePathname();
-  const home = pathname === "/";
-  const [active, setActive] = useState("top");
   useEffect(() => {
-    if (!home) return;
-    let ticking = false;
-    const update = () => {
-      let current = "top";
-      for (const { id } of items) {
-        const el = document.getElementById(id);
-        if (
-          el &&
-          el.getBoundingClientRect().top <=
-            Math.min(window.innerHeight * 0.33, 220)
-        )
-          current = id;
-      }
-      setActive(current);
-      ticking = false;
-    };
-    const scroll = () => {
-      if (!ticking) {
-        ticking = true;
-        requestAnimationFrame(update);
-      }
-    };
-    window.addEventListener("scroll", scroll, { passive: true });
-    window.addEventListener("resize", scroll);
-    update();
-    return () => {
-      window.removeEventListener("scroll", scroll);
-      window.removeEventListener("resize", scroll);
-    };
-  }, [home]);
+    if (pathname !== "/") return;
+    function followLegacyLink() {
+      const hash = window.location.hash;
+      if (hash === "#manifesto") window.location.replace("/manifesto");
+      if (hash === "#intro" || hash === "#about")
+        window.location.replace("/about");
+    }
+    followLegacyLink();
+    window.addEventListener("hashchange", followLegacyLink);
+    return () => window.removeEventListener("hashchange", followLegacyLink);
+  }, [pathname]);
+
   return (
     <header className="site-header">
-      <nav aria-label="주요 섹션">
-        {items.map(({ id, label }) => (
-          <a
-            key={id}
-            href={`/#${id}`}
-            className={home && active === id ? "is-active" : ""}
-            aria-current={home && active === id ? "location" : undefined}
-            onClick={() => {
-              if (home) setActive(id);
-            }}
+      <nav aria-label="주요 페이지">
+        {items.map(({ href, label }) => (
+          <Link
+            key={href}
+            href={href}
+            aria-current={pathname === href ? "page" : undefined}
           >
             {label}
-          </a>
+          </Link>
         ))}
       </nav>
     </header>

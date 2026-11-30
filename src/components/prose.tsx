@@ -6,10 +6,10 @@ import { InlinePreview } from "./inline-preview";
 import { compactId } from "@/lib/types";
 
 const anchors: Record<string, string> = {
-  "40b0690db3a6806ba953d52476906787": "intro",
-  "40b0690db3a6804fb3acd7aab2139fb0": "about",
-  "40b0690db3a680db8423f227b94cbb71": "manifesto",
-  "40b0690db3a680788c24fd1222e3e3f5": "thoughts",
+  "40b0690db3a6806ba953d52476906787": "/about",
+  "40b0690db3a6804fb3acd7aab2139fb0": "/about#about",
+  "40b0690db3a680db8423f227b94cbb71": "/manifesto",
+  "40b0690db3a680788c24fd1222e3e3f5": "/#thoughts",
 };
 function mapLink(href: string, links: Record<string, string>) {
   try {
@@ -24,7 +24,7 @@ function mapLink(href: string, links: Record<string, string>) {
       );
       if (id === "40b0690db3a68060bfdac09e21781e4f")
         return url.hash && anchors[compactId(url.hash.slice(1))]
-          ? "/#" + anchors[compactId(url.hash.slice(1))]
+          ? anchors[compactId(url.hash.slice(1))]
           : "/";
       if (links[id]) return "/thoughts/" + links[id] + url.hash;
     }

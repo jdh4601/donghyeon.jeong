@@ -1,8 +1,6 @@
 import Link from "next/link";
 import { getContent } from "@/lib/content";
 import { sortArticles } from "@/lib/types";
-import { Prose } from "@/components/prose";
-import { Socials } from "@/components/socials";
 import { Artwork } from "@/components/artwork";
 import { notFound } from "next/navigation";
 
@@ -11,44 +9,11 @@ export default async function Home() {
   const data = await getContent();
   if (!data.home.image) notFound();
   const articles = sortArticles(data.articles);
-  const links = Object.fromEntries(
-    articles.map((a) => [a.id.replaceAll("-", ""), a.slug]),
-  );
   return (
     <main id="main" className="home content-column">
+      <h1 className="sr-only">Donghyeon Jeong</h1>
       <section id="top" aria-label="바닷가의 수도승" className="hero">
         <Artwork src={data.home.image} />
-      </section>
-      <section
-        id="intro"
-        className="text-section intro-section"
-        aria-label="소개"
-      >
-        <h1 className="sr-only">Donghyeon Jeong</h1>
-        <Prose markdown={data.home.intro} links={links} />
-      </section>
-      <section id="about" className="text-section">
-        <h2>about</h2>
-        <Prose markdown={data.home.about} links={links} />
-        <Socials />
-      </section>
-      <section id="manifesto" className="text-section">
-        <h2>manifesto</h2>
-        <ol className="principles">
-          {data.home.manifesto.map((p, i) => (
-            <li key={p.en}>
-              <span className="principle-number" aria-hidden="true">
-                {String(i + 1).padStart(2, "0")}
-              </span>
-              <div>
-                <p lang="en" className="principle-en">
-                  {p.en}
-                </p>
-                <p className="principle-ko">{p.ko}</p>
-              </div>
-            </li>
-          ))}
-        </ol>
       </section>
       <section id="thoughts" className="text-section thoughts">
         <h2>thoughts</h2>
