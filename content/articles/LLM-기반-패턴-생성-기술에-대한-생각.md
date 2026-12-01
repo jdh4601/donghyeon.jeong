@@ -3,9 +3,9 @@ title: LLM 기반 패턴 생성 기술에 대한 생각
 date: 2026-12-01
 published: true
 ---
-한 패션 디자이너가 이렇게 말했다. AI 패턴은 너무 변수가 많고 복잡해서 근시일 내에 AI가 대체하지 못할 거라고. 처음엔 나도 그렇게 생각했다. 하지만 내 생각은 다르다. 나는 AI 패턴의 상용화에 꽤 낙관적이다. 패턴 생성이라는 버티컬 AI는 더 이상 프론티어 랩들의 전유물이 아니다. 그냥 아직 우리 눈에 보이지 않을 뿐이다. 실제로 중국의 Style3D Research 팀이 [Design2GarmentCode](https://openaccess.thecvf.com/content/CVPR2025/papers/Zhou_Design2GarmentCode_Turning_Design_Concepts_to_Tangible_Garments_Through_Program_Synthesis_CVPR_2025_paper.pdf?utm_source=chatgpt.com)는 자연어 지시를 패턴을 만드는 코드로 바꾸어, 시뮬레이션에서 옷이 당기는 부위에 맞게 패턴을 수정하는 것까지 구현하는 데 성공했다.
+한 패션 디자이너가 이렇게 말했다. AI 패턴은 너무 변수가 많고 복잡해서 근시일 내에 AI가 대체하지 못할 거라고. 처음엔 나도 그렇게 생각했다. 하지만 내 생각은 다르다. 나는 AI 패턴의 상용화에 꽤 낙관적이다. 패턴 생성이라는 버티컬 AI는 더 이상 프론티어 랩들의 전유물이 아니다. 그냥 아직 우리 눈에 보이지 않을 뿐이다. 실제로 중국의 Style3D Research 팀의 [Design2GarmentCode](https://openaccess.thecvf.com/content/CVPR2025/papers/Zhou_Design2GarmentCode_Turning_Design_Concepts_to_Tangible_Garments_Through_Program_Synthesis_CVPR_2025_paper.pdf?utm_source=chatgpt.com)는 자연어 지시를 패턴을 만드는 코드로 바꾸어, 시뮬레이션에서 옷이 당기는 부위에 맞게 패턴을 수정하는 것까지 구현하는 데 성공했다.
 
-그렇다면 이미 생산까지 마친 패턴을 기반으로, 샘플실에 바로 넘길 수 있는 완성도 높은 패턴을 AI로 생성이 가능할까? 나는 이것도 충분히 가까운 시일 내에 가능하다고 생각한다. 단, 아래 3가지 조건을 모두 충족해야 한다.
+그렇다면 이미 생산까지 마친 패턴을 기반으로, 샘플실에 바로 넘길 수 있는 완성도 높은 패턴 또한 가능할까? 나는 이것도 충분히 가까운 시일 내에 가능하다고 생각한다. 단, 아래 3가지 조건을 모두 충족해야 한다.
 
 **1/ 신뢰도 높은 production-ready 패턴**
 
