@@ -280,6 +280,12 @@ section {
 .profile-page {
   padding-block: 28px 72px;
 }
+.profile-page > #intro {
+  margin-top: 0;
+}
+.profile-page > #about {
+  margin-top: 64px;
+}
 .profile-page > h1:not(.sr-only) {
   margin-bottom: 28px;
 }
@@ -501,6 +507,9 @@ section {
   }
   .hero + .thoughts {
     margin-top: 24px;
+  }
+  .profile-page > #about {
+    margin-top: 48px;
   }
   .text-section {
     margin-top: 64px;

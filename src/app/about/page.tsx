@@ -19,7 +19,10 @@ export default async function About() {
   return (
     <main id="main" className="content-column profile-page">
       <h1 className="sr-only">Donghyeon Jeong</h1>
-      <Prose markdown={data.home.intro} links={links} />
+      <section id="intro" className="text-section">
+        <h2>intro</h2>
+        <Prose markdown={data.home.intro} links={links} />
+      </section>
       <section id="about" className="text-section">
         <h2>about</h2>
         <div className="bio-panel">
