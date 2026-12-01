@@ -44,7 +44,7 @@ published: true
 > | GarmentDiffusion | IJCAI 2025 | diffusion으로 패턴의 모든 선을 한 번에 그린다 | [arXiv](https://arxiv.org/abs/2504.21476) |
 > | TailorCoPilot (추가) | UIST 2026 | 패턴을 버전 관리하고, 에이전트가 연산을 제안한다 | [arXiv](https://arxiv.org/abs/2608.25462) |
 
-## 읽기 전에: 모든 논문의 뿌리, GarmentCode
+## 패턴 AI의 근원지, GarmentCode
 
 4편 중 3편이 GarmentCode를 기반으로 삼는다. 그래서 GarmentCode를 먼저 이해하면 나머지가 쉽게 읽힌다.
 
