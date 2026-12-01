@@ -9,6 +9,8 @@ import { visit } from "unist-util-visit";
 import { stringify } from "yaml";
 import { splitNote } from "../src/lib/frontmatter";
 
+import { readProfile } from "./profile";
+
 const root = fs.realpathSync(process.argv[2]);
 const output = process.argv[3] ?? ".";
 function walk(dir: string): string[] {
@@ -55,7 +57,10 @@ if (new Set(notes.map((n) => n.slug.toLowerCase())).size !== notes.length)
   throw Error("Duplicate article slug");
 const articles = new Map<string, string>();
 const media = new Map<string, Buffer>();
-for (const note of notes) {
+function render(
+  note: { file: string; markdown: string },
+  localFiles: string[],
+) {
   function resolveFile(target: string, candidates: string[]) {
     const local = path.resolve(path.dirname(note.file), target);
     const exact = candidates.find(
@@ -69,7 +74,7 @@ for (const note of notes) {
   }
   function imageUrl(target: string) {
     const file =
-      resolveFile(target, files) ??
+      resolveFile(target, localFiles) ??
       attachments.find(
         (candidate) => candidate === path.resolve(root, "..", target),
       ) ??
@@ -132,6 +137,10 @@ for (const note of notes) {
   let body = note.markdown;
   for (const edit of edits.reverse())
     body = body.slice(0, edit.start) + edit.value + body.slice(edit.end);
+  return body;
+}
+for (const note of notes) {
+  const body = render(note, files);
   articles.set(
     note.slug + ".md",
     "---\n" +
@@ -147,6 +156,20 @@ function mirror(dir: string, items: Map<string, string> | Map<string, Buffer>) {
   for (const name of fs.readdirSync(dir))
     if (name !== ".gitkeep" && !items.has(name))
       fs.unlinkSync(path.join(dir, name));
+}
+const profileDir =
+  process.argv[4] ??
+  (path.basename(root) === "05_Thoughts"
+    ? path.join(root, "..", "Website")
+    : undefined);
+if (profileDir) {
+  const profileFiles = walk(profileDir);
+  const profile = readProfile(profileDir, (file, markdown) =>
+    render({ file, markdown }, profileFiles),
+  );
+  const profilePath = path.join(output, "src/content/home.json");
+  fs.mkdirSync(path.dirname(profilePath), { recursive: true });
+  fs.writeFileSync(profilePath, JSON.stringify(profile, null, 2) + "\n");
 }
 mirror(path.join(output, "content/articles"), articles);
 mirror(path.join(output, "public/published-media"), media);

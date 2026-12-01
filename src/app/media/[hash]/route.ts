@@ -17,6 +17,7 @@ export async function GET(
   if (
     !media ||
     (home.image !== url &&
+      home.image !== "/published-media/" + media.file &&
       !articles.some((article) => article.markdown.includes(url)))
   )
     return new Response(null, { status: 404 });

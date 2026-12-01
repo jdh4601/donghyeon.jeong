@@ -3,7 +3,15 @@
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 
-export function Artwork({ src }: { src: string }) {
+import type home from "@/content/home.json";
+
+export function Artwork({
+  src,
+  artwork,
+}: {
+  src: string;
+  artwork: typeof home.artwork;
+}) {
   const [open, setOpen] = useState(false);
   const [dismissed, setDismissed] = useState(false);
   const trigger = useRef<HTMLButtonElement>(null);
@@ -56,7 +64,7 @@ export function Artwork({ src }: { src: string }) {
         <button
           ref={trigger}
           className="artwork-trigger"
-          aria-label="About Monk by the Sea by Caspar David Friedrich"
+          aria-label={`About ${artwork.title} by ${artwork.artist}`}
           aria-expanded={open && !dismissed}
           aria-controls="artwork-label"
           onFocus={(event) => {
@@ -72,8 +80,8 @@ export function Artwork({ src }: { src: string }) {
         >
           <Image
             src={src}
-            unoptimized={src.startsWith("/media/")}
-            alt="A solitary monk on a pale shore beneath a vast, clouded sky and a dark sea."
+            unoptimized
+            alt={artwork.alt}
             width={1555}
             height={1000}
             priority
@@ -85,20 +93,22 @@ export function Artwork({ src }: { src: string }) {
           className="artwork-label"
           hidden={!open || dismissed}
         >
-          <p className="artwork-artist">Caspar David Friedrich</p>
+          <p className="artwork-artist">{artwork.artist}</p>
           <p className="artwork-title">
-            <cite>Monk by the Sea</cite>, 1808–1810
+            <cite>{artwork.title}</cite>, {artwork.years}
           </p>
-          <p className="artwork-description">
-            A solitary monk faces the open sea. Friedrich reduces the landscape
-            to shore, water and sky, leaving the figure dwarfed by their
-            vastness. First exhibited in Berlin in 1810, the painting challenged
-            the conventions of landscape painting with its radical simplicity.
-          </p>
+          <p className="artwork-description">{artwork.description}</p>
         </div>
       </div>
       <figcaption>
-        Caspar David Friedrich, <cite>Monk by the Sea</cite>, 1808–1810
+        {artwork.caption ===
+        `${artwork.artist}, ${artwork.title}, ${artwork.years}` ? (
+          <>
+            {artwork.artist}, <cite>{artwork.title}</cite>, {artwork.years}
+          </>
+        ) : (
+          artwork.caption
+        )}
       </figcaption>
     </figure>
   );

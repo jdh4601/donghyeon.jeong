@@ -24,7 +24,7 @@ export default async function About() {
         <h2>about</h2>
         <div className="bio-panel">
           <Prose markdown={data.home.about} links={links} />
-          <Socials />
+          <Socials links={data.home.links} />
         </div>
       </section>
     </main>

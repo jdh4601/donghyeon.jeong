@@ -12,10 +12,14 @@ export default async function Home() {
   return (
     <main id="main" className="home content-column">
       <h1 className="sr-only">Donghyeon Jeong</h1>
-      <section id="top" aria-label="바닷가의 수도승" className="hero">
-        <Artwork src={data.home.image} />
+      <section id="top" aria-label={data.home.caption} className="hero">
+        <Artwork src={data.home.image} artwork={data.home.artwork} />
       </section>
-      <section id="thoughts" className="text-section thoughts" aria-label="글 목록">
+      <section
+        id="thoughts"
+        className="text-section thoughts"
+        aria-label="글 목록"
+      >
         <ul className="article-list">
           {articles.map((a) => (
             <li key={a.id}>
@@ -32,7 +36,7 @@ export default async function Home() {
       <footer className="site-footer">
         <form
           className="newsletter-form"
-          action="https://hynfinity.substack.com/api/v1/free?nojs=true"
+          action={data.home.links.subscribeForm}
           method="post"
           target="_blank"
           rel="noopener noreferrer"

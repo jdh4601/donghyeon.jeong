@@ -39,14 +39,15 @@ test("unknown and unpublished paths return 404", async () => {
     404,
   );
 });
-test("seed images require a current published reference and are not cached publicly", async () => {
+test("published artwork is accessible and unknown seed images return 404", async () => {
   const html = await (await fetch(base)).text();
-  const media = html.match(/\/media\/[a-f0-9]{64}/)?.[0];
+  const media = html.match(
+    /\/published-media\/[a-f0-9]{64}\.(?:jpe?g|png|webp|gif|avif)/,
+  )?.[0];
   assert.ok(media);
   const response = await fetch(base + media);
   assert.equal(response.status, 200);
   assert.match(response.headers.get("content-type") ?? "", /^image\//);
-  assert.match(response.headers.get("cache-control") ?? "", /no-store/);
   assert.ok((await response.arrayBuffer()).byteLength > 0);
   assert.equal((await fetch(base + "/media/" + "a".repeat(64))).status, 404);
 });
