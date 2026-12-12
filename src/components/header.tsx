@@ -25,6 +25,8 @@ export function Header() {
     return () => window.removeEventListener("hashchange", followLegacyLink);
   }, [pathname]);
 
+  if (pathname.startsWith("/thoughts/")) return null;
+
   return (
     <header className="site-header">
       <nav aria-label="주요 페이지">

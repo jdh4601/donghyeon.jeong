@@ -437,7 +437,7 @@ section {
   color: var(--muted);
 }
 .article-page {
-  padding-top: 54px;
+  padding-top: 36px;
   padding-bottom: max(120px, env(safe-area-inset-bottom));
 }
 .article-end {
@@ -467,7 +467,7 @@ section {
   display: inline-block;
   font-size: 12px;
   color: var(--muted);
-  margin-bottom: 36px;
+  margin-bottom: 24px;
 }
 .article-header h1 {
   font-family: Literary, Gowun, serif;
@@ -616,7 +616,7 @@ section {
     margin-top: 48px;
   }
   .article-page {
-    padding-top: 30px;
+    padding-top: 24px;
     padding-bottom: max(88px, env(safe-area-inset-bottom));
   }
   .article-end {
@@ -630,7 +630,7 @@ section {
     line-height: 1.5;
   }
   .back-link {
-    margin-bottom: 28px;
+    margin-bottom: 20px;
   }
   .not-found {
     padding-top: 60px;

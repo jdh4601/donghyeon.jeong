@@ -29,7 +29,10 @@ test("home serves the real content and all listed articles are reachable", async
     );
     for (const page of responses) {
       assert.equal(page.status, 200);
-      assert.ok((await page.text()).includes("<main"));
+      const article = await page.text();
+      assert.ok(article.includes("<main"));
+      assert.doesNotMatch(article, /class="site-header"/);
+      assert.match(article, /class="back-link" href="\/#thoughts"/);
     }
   }
 });
