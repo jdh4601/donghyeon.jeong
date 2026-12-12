@@ -2,6 +2,8 @@
 title: LLM 기반 패턴 생성 기술에 대한 생각
 date: 2026-12-01
 published: true
+cover: /published-media/bb3e0286ef0796b7b5a8929a1985c86b7f7c510dee48fbcf2258ddfc8326687a.png
+coverAlt: 봉제선의 맞춤 표시가 서로 맞닿은 두 장의 종이 옷본
 ---
 한 패션 디자이너가 이렇게 말했다. 패턴은 너무 변수가 많고 복잡해서 근시일 내에 AI가 대체하지 못할 거라고. 처음엔 나도 그렇게 생각했다. 하지만 내 생각은 다르다. 나는 AI 패턴의 상용화에 꽤 낙관적이다. 패턴 생성이라는 버티컬 AI는 더 이상 프론티어 랩들의 전유물이 아니다. 그냥 아직 우리 눈에 보이지 않을 뿐이다. 실제로 중국의 Style3D Research 팀의 [Design2GarmentCode](https://openaccess.thecvf.com/content/CVPR2025/papers/Zhou_Design2GarmentCode_Turning_Design_Concepts_to_Tangible_Garments_Through_Program_Synthesis_CVPR_2025_paper.pdf?utm_source=chatgpt.com)는 자연어 지시를 패턴을 만드는 코드로 바꾸어, 시뮬레이션에서 옷이 당기는 부위에 맞게 패턴을 수정하는 것까지 구현하는 데 성공했다.
 

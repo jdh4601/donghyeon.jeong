@@ -11,11 +11,11 @@ export function readProfile(
     return splitNote(fs.readFileSync(path.join(folder, name + ".md"), "utf8"));
   }
   const aboutFile = path.join(folder, "About.md");
-  const about = /^## Intro\s*\n([\s\S]+?)^## About\s*\n([\s\S]+)$/m.exec(
+  const about = /^(?:## Intro[ \t]*\r?\n)?([\s\S]+?)\r?\n## About[ \t]*\r?\n([\s\S]+)$/.exec(
     read("About").markdown.trim(),
   );
   if (!about || !about[1].trim() || !about[2].trim())
-    throw Error("About.md requires ## Intro and ## About");
+    throw Error("About.md requires an introduction followed by ## About");
 
   const manifesto = read("Manifesto")
     .markdown.trim()
