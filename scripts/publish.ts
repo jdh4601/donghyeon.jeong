@@ -51,45 +51,50 @@ const notes = files
       (typeof date !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(date))
     )
       throw Error("Invalid date: " + file);
-    return [{ file, title, slug, date, markdown }];
+    const cover = p.cover ?? null;
+    const coverAlt = p.coverAlt ?? "";
+    if (
+      (cover !== null && (typeof cover !== "string" || !cover.trim())) ||
+      typeof coverAlt !== "string"
+    )
+      throw Error("Invalid cover or coverAlt: " + file);
+    return [{ file, title, slug, date, markdown, cover, coverAlt }];
   });
 if (new Set(notes.map((n) => n.slug.toLowerCase())).size !== notes.length)
   throw Error("Duplicate article slug");
 const articles = new Map<string, string>();
 const media = new Map<string, Buffer>();
+function resolveFile(noteFile: string, target: string, candidates: string[]) {
+  const local = path.resolve(path.dirname(noteFile), target);
+  const exact = candidates.find(
+    (f) => f === local || f === path.resolve(root, target),
+  );
+  if (exact) return exact;
+  const matches = candidates.filter(
+    (f) => path.basename(f).normalize() === target.normalize(),
+  );
+  return matches.length === 1 ? matches[0] : undefined;
+}
+function imageUrl(noteFile: string, target: string, localFiles: string[]) {
+  const file =
+    resolveFile(noteFile, target, localFiles) ??
+    attachments.find(
+      (candidate) => candidate === path.resolve(root, "..", target),
+    ) ??
+    resolveFile(noteFile, target, attachments);
+  if (!file || !/\.(png|jpe?g|gif|webp|avif)$/i.test(file))
+    throw Error("Missing or unsupported image in " + noteFile + ": " + target);
+  const bytes = fs.readFileSync(file);
+  const name =
+    createHash("sha256").update(bytes).digest("hex") +
+    path.extname(file).toLowerCase();
+  media.set(name, bytes);
+  return "/published-media/" + name;
+}
 function render(
   note: { file: string; markdown: string },
   localFiles: string[],
 ) {
-  function resolveFile(target: string, candidates: string[]) {
-    const local = path.resolve(path.dirname(note.file), target);
-    const exact = candidates.find(
-      (f) => f === local || f === path.resolve(root, target),
-    );
-    if (exact) return exact;
-    const matches = candidates.filter(
-      (f) => path.basename(f).normalize() === target.normalize(),
-    );
-    return matches.length === 1 ? matches[0] : undefined;
-  }
-  function imageUrl(target: string) {
-    const file =
-      resolveFile(target, localFiles) ??
-      attachments.find(
-        (candidate) => candidate === path.resolve(root, "..", target),
-      ) ??
-      resolveFile(target, attachments);
-    if (!file || !/\.(png|jpe?g|gif|webp|avif)$/i.test(file))
-      throw Error(
-        "Missing or unsupported image in " + note.file + ": " + target,
-      );
-    const bytes = fs.readFileSync(file);
-    const name =
-      createHash("sha256").update(bytes).digest("hex") +
-      path.extname(file).toLowerCase();
-    media.set(name, bytes);
-    return "/published-media/" + name;
-  }
   const edits: { start: number; end: number; value: string }[] = [];
   const tree = unified().use(remarkParse).use(remarkGfm).parse(note.markdown);
   visit(tree, (node) => {
@@ -105,7 +110,7 @@ function render(
           "![" +
           (node.alt ?? "").replace(/[\[\]\\]/g, "\\$&") +
           "](" +
-          imageUrl(decodeURIComponent(node.url)) +
+          imageUrl(note.file, decodeURIComponent(node.url), localFiles) +
           ")",
       });
     }
@@ -116,6 +121,7 @@ function render(
       const [, embed, target, alias] = match;
       const label = (alias ?? target).replace(/[\[\]\\]/g, "\\$&");
       const file = resolveFile(
+        note.file,
         target.replace(/\.md$/, "") + ".md",
         notes.map((n) => n.file),
       );
@@ -123,7 +129,7 @@ function render(
         notes.find((n) => n.file === file) ??
         notes.find((n) => n.title === target);
       const value = embed
-        ? "![" + label + "](" + imageUrl(target) + ")"
+        ? "![" + label + "](" + imageUrl(note.file, target, localFiles) + ")"
         : dest
           ? "[" + label + "](/thoughts/" + dest.slug + ")"
           : label;
@@ -144,7 +150,15 @@ for (const note of notes) {
   articles.set(
     note.slug + ".md",
     "---\n" +
-      stringify({ title: note.title, date: note.date, published: true }) +
+      stringify({
+        title: note.title,
+        date: note.date,
+        published: true,
+        ...(note.cover && {
+          cover: imageUrl(note.file, note.cover, files),
+          coverAlt: note.coverAlt,
+        }),
+      }) +
       "---\n" +
       body,
   );

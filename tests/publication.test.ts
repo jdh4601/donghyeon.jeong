@@ -33,21 +33,37 @@ test("only explicitly published notes and their used images survive each export"
     ]) {
       writeFileSync(
         path.join(vault, name + ".md"),
-        (value ? "---\npublished: " + value + "\n---\n" : "") +
-          "[[public|alias]] [[draft]] ![[used.png]]",
+        (value
+          ? "---\npublished: " +
+            value +
+            (name === "public"
+              ? "\ncover: cover.jpg\ncoverAlt: A jacket"
+              : "") +
+            "\n---\n"
+          : "") + "[[public|alias]] [[draft]] ![[used.png]]",
       );
     }
-    for (const name of ["used.png", "unused.png"])
+    for (const name of ["used.png", "cover.jpg", "unused.png"])
       writeFileSync(path.join(attachmentDir, name), name);
     publish();
     const articles = path.join(dir, "content/articles");
     const images = path.join(dir, "public/published-media");
     assert.deepEqual(readdirSync(articles), ["public.md"]);
+    const exported = readFileSync(path.join(articles, "public.md"), "utf8");
     assert.match(
-      readFileSync(path.join(articles, "public.md"), "utf8"),
+      exported,
       /\[alias\]\(\/thoughts\/public\) draft !\[used.png\]\(\/published-media\//,
     );
-    assert.equal(readdirSync(images).length, 1);
+    const coverName = /^cover: \/published-media\/([a-f0-9]{64}\.jpg)$/m.exec(
+      exported,
+    )?.[1];
+    assert.ok(coverName);
+    assert.match(exported, /^coverAlt: A jacket$/m);
+    assert.equal(
+      readFileSync(path.join(images, coverName), "utf8"),
+      "cover.jpg",
+    );
+    assert.equal(readdirSync(images).length, 2);
     writeFileSync(path.join(vault, "public.md"), "ordinary note");
     publish();
     assert.deepEqual(readdirSync(articles), []);

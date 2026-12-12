@@ -15,7 +15,9 @@ async function findPublishedArticle(routeSlug: string) {
     return undefined;
   }
   const { articles } = await getContent();
-  return articles.find(article => article.published && article.slug.normalize("NFC") === slug);
+  return articles.find(
+    (article) => article.published && article.slug.normalize("NFC") === slug,
+  );
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -25,6 +27,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const description = a.markdown
     .replace(/<[^>]+>|[>#*\[\]()`]/g, "")
     .slice(0, 150);
+  const images = a.cover
+    ? [{ url: new URL(a.cover.src, siteUrl()), alt: a.cover.alt }]
+    : undefined;
   return {
     title: a.title,
     description,
@@ -33,8 +38,12 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       title: a.title,
       description,
       type: "article",
+      images,
       ...(a.date ? { publishedTime: a.date } : {}),
     },
+    twitter: images
+      ? { card: "summary_large_image", title: a.title, description, images }
+      : undefined,
   };
 }
 export default async function ArticlePage({ params }: Props) {
@@ -57,6 +66,13 @@ export default async function ArticlePage({ params }: Props) {
           <h1>{a.title}</h1>
           {a.date && (
             <time dateTime={a.date}>{a.date.replaceAll("-", ". ")}</time>
+          )}
+          {a.cover && (
+            <img
+              className="article-cover"
+              src={a.cover.src}
+              alt={a.cover.alt}
+            />
           )}
         </header>
         <Prose

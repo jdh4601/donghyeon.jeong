@@ -24,6 +24,19 @@ export const getContent = cache(async () => {
           title: String(properties.title),
           date: properties.date as string | null,
           published: properties.published === true,
+          cover:
+            typeof properties.cover === "string" &&
+            /^\/published-media\/[a-f0-9]{64}\.(png|jpe?g|gif|webp|avif)$/.test(
+              properties.cover,
+            )
+              ? {
+                  src: properties.cover,
+                  alt:
+                    typeof properties.coverAlt === "string"
+                      ? properties.coverAlt
+                      : "",
+                }
+              : undefined,
           markdown,
         };
       }),

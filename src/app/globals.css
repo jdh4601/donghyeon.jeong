@@ -454,6 +454,14 @@ section {
   font-size: 11.2px;
   margin-top: 20px;
 }
+.article-cover {
+  display: block;
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  margin-top: 24px;
+  background: var(--paper);
+}
 .not-found {
   padding-top: 100px;
 }
