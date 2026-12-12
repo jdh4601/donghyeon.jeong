@@ -86,7 +86,7 @@ figure {
 h1,
 h2,
 h3 {
-  font-weight: 550;
+  font-weight: 500;
   line-height: 1.35;
 }
 h1,
@@ -158,7 +158,6 @@ section {
 .featured-article h2 {
   padding-top: 20px;
   font-size: clamp(20px, 3.6vw, 28px);
-  font-weight: 500;
   text-underline-offset: 6px;
   text-decoration-thickness: 1px;
 }
@@ -470,9 +469,7 @@ section {
   margin-bottom: 24px;
 }
 .article-header h1 {
-  font-family: Literary, Gowun, serif;
   font-size: 28.8px;
-  font-weight: 550;
   line-height: 1.5;
   letter-spacing: -0.02em;
 }
