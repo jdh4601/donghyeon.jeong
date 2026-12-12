@@ -150,13 +150,15 @@ section {
   text-align: center;
 }
 .featured-article img {
-  width: 100%;
+  width: min(92%, 660px);
+  margin-inline: auto;
   aspect-ratio: 16 / 9;
   object-fit: cover;
 }
 .featured-article h2 {
-  padding-top: 24px;
-  font-size: clamp(22.4px, 4vw, 32px);
+  padding-top: 20px;
+  font-size: clamp(20px, 3.6vw, 28px);
+  font-weight: 500;
   text-underline-offset: 6px;
   text-decoration-thickness: 1px;
 }
@@ -302,12 +304,17 @@ section {
 .profile-page {
   padding-block: 28px 72px;
 }
+.about-page {
+  padding-top: 20px;
+}
 .profile-page > #intro {
   margin-top: 0;
 }
-.profile-page > .artwork + #intro,
-.profile-page > #about {
-  margin-top: 64px;
+.about-page > .artwork + #intro {
+  margin-top: 32px;
+}
+.about-page > #about {
+  margin-top: 52px;
 }
 .profile-page > h1:not(.sr-only) {
   margin-bottom: 28px;
@@ -537,9 +544,14 @@ section {
   .featured-article {
     margin-bottom: 32px;
   }
-  .profile-page > .artwork + #intro,
-  .profile-page > #about {
-    margin-top: 48px;
+  .about-page {
+    padding-top: 16px;
+  }
+  .about-page > .artwork + #intro {
+    margin-top: 24px;
+  }
+  .about-page > #about {
+    margin-top: 36px;
   }
   .text-section {
     margin-top: 64px;

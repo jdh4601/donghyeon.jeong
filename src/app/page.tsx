@@ -26,7 +26,7 @@ export default async function Home() {
                 width={1280}
                 height={720}
                 preload
-                sizes="(max-width: 359px) calc(100vw - 40px), (max-width: 767px) calc(100vw - 48px), 720px"
+                sizes="(max-width: 359px) calc(92vw - 37px), (max-width: 765px) calc(92vw - 44px), 660px"
               />
             )}
             <h2 id="featured-article-title">{latest.title}</h2>

@@ -18,13 +18,12 @@ export default async function About() {
     ]),
   );
   return (
-    <main id="main" className="content-column profile-page">
+    <main id="main" className="content-column profile-page about-page">
       <h1 className="sr-only">Donghyeon Jeong</h1>
       {data.home.image && (
         <Artwork src={data.home.image} artwork={data.home.artwork} />
       )}
-      <section id="intro" className="text-section">
-        <h2>intro</h2>
+      <section id="intro" className="text-section" aria-label="소개">
         <Prose markdown={data.home.intro} links={links} />
       </section>
       <section id="about" className="text-section">
