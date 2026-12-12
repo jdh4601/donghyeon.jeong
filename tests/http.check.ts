@@ -6,7 +6,7 @@ test("home serves the real content and all listed articles are reachable", async
   const response = await fetch(base);
   assert.equal(response.status, 200);
   const html = await response.text();
-  assert.match(html, /바닷가의 수도승/);
+  assert.doesNotMatch(html, /class="artwork"/);
   assert.match(html, /id="thoughts"/);
   assert.doesNotMatch(html, /class="(?:bio-panel|principles)"/);
   for (const [path, panel] of [
@@ -33,6 +33,40 @@ test("home serves the real content and all listed articles are reachable", async
     }
   }
 });
+test("home features the latest article and uses its own cover", async () => {
+  const html = await (await fetch(base)).text();
+  const featured = html.match(
+    /<a\b[^>]*class="featured-article"[^>]*>[\s\S]*?<\/a>/,
+  )?.[0];
+  assert.ok(featured);
+  const link = featured.match(/href="(\/thoughts\/[^"]+)"/)?.[1];
+  const title = featured.match(
+    /<h2 id="featured-article-title">([^<]+)<\/h2>/,
+  )?.[1];
+  assert.ok(link);
+  assert.ok(title);
+  const latestDate = featured.match(/<time dateTime="([^"]+)"/i)?.[1];
+  const remaining = html.match(/<ul class="article-list">[\s\S]*?<\/ul>/)?.[0];
+  assert.ok(remaining);
+  assert.ok(!remaining.includes(`href="${link}"`));
+  for (const [, date] of remaining.matchAll(/<time dateTime="([^"]+)"/gi)) {
+    assert.ok(latestDate && date <= latestDate);
+  }
+  const article = await (await fetch(base + link)).text();
+  assert.ok(article.includes(`<h1>${title}</h1>`));
+  const cover = article.match(/<img class="article-cover" src="([^"]+)"/)?.[1];
+  const thumbnail = featured.match(/<img\b[^>]* src="([^"]+)"/)?.[1];
+  if (cover) {
+    assert.ok(thumbnail);
+    const image = new URL(thumbnail.replaceAll("&amp;", "&"), base);
+    assert.equal(image.searchParams.get("url") ?? image.pathname, cover);
+    const response = await fetch(image);
+    assert.equal(response.status, 200);
+    assert.match(response.headers.get("content-type") ?? "", /^image\//);
+  } else {
+    assert.equal(thumbnail, undefined);
+  }
+});
 test("unknown and unpublished paths return 404", async () => {
   assert.equal(
     (await fetch(base + "/thoughts/unpublished-example")).status,
@@ -40,8 +74,15 @@ test("unknown and unpublished paths return 404", async () => {
   );
 });
 test("published artwork is accessible and unknown seed images return 404", async () => {
-  const html = await (await fetch(base)).text();
-  const media = html.match(
+  const html = await (await fetch(base + "/about")).text();
+  const artwork = html.match(/<figure class="artwork"[^>]*>[\s\S]*?<\/figure>/);
+  assert.ok(artwork);
+  assert.match(
+    artwork[0].replaceAll("<!-- -->", ""),
+    /<figcaption>Caspar David Friedrich, <cite>Monk by the Sea<\/cite>, 1808–1810<\/figcaption>/,
+  );
+  assert.ok(artwork.index < html.indexOf('id="intro"'));
+  const media = artwork[0].match(
     /\/published-media\/[a-f0-9]{64}\.(?:jpe?g|png|webp|gif|avif)/,
   )?.[0];
   assert.ok(media);

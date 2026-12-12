@@ -1,25 +1,42 @@
+import Image from "next/image";
 import Link from "next/link";
 import { getContent } from "@/lib/content";
 import { sortArticles } from "@/lib/types";
-import { Artwork } from "@/components/artwork";
-import { notFound } from "next/navigation";
 
 export const dynamic = "force-dynamic";
 export default async function Home() {
   const data = await getContent();
-  if (!data.home.image) notFound();
-  const articles = sortArticles(data.articles);
+  const [latest, ...articles] = sortArticles(data.articles);
   return (
     <main id="main" className="home content-column">
-      <h1 className="sr-only">Donghyeon Jeong</h1>
-      <section id="top" aria-label={data.home.caption} className="hero">
-        <Artwork src={data.home.image} artwork={data.home.artwork} />
-      </section>
-      <section
-        id="thoughts"
-        className="text-section thoughts"
-        aria-label="글 목록"
-      >
+      <h1 id="top" className="sr-only">
+        Donghyeon Jeong
+      </h1>
+      <section id="thoughts" aria-label="글 목록">
+        {latest && (
+          <Link
+            className="featured-article"
+            href={"/thoughts/" + latest.slug}
+            aria-labelledby="featured-article-title"
+          >
+            {latest.cover && (
+              <Image
+                src={latest.cover.src}
+                alt={latest.cover.alt}
+                width={1280}
+                height={720}
+                preload
+                sizes="(max-width: 359px) calc(100vw - 40px), (max-width: 767px) calc(100vw - 48px), 720px"
+              />
+            )}
+            <h2 id="featured-article-title">{latest.title}</h2>
+            {latest.date && (
+              <time dateTime={latest.date}>
+                {latest.date.replaceAll("-", ". ")}
+              </time>
+            )}
+          </Link>
+        )}
         <ul className="article-list">
           {articles.map((a) => (
             <li key={a.id}>

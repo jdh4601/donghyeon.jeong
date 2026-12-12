@@ -5,6 +5,7 @@ export type Article = {
   date: string | null;
   markdown: string;
   published: boolean;
+  cover?: { src: string; alt: string };
 };
 export type HomeContent = {
   intro: string;

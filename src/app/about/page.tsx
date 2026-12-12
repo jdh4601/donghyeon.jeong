@@ -1,4 +1,5 @@
 import { notFound } from "next/navigation";
+import { Artwork } from "@/components/artwork";
 import { Prose } from "@/components/prose";
 import { Socials } from "@/components/socials";
 import { getContent } from "@/lib/content";
@@ -19,6 +20,9 @@ export default async function About() {
   return (
     <main id="main" className="content-column profile-page">
       <h1 className="sr-only">Donghyeon Jeong</h1>
+      {data.home.image && (
+        <Artwork src={data.home.image} artwork={data.home.artwork} />
+      )}
       <section id="intro" className="text-section">
         <h2>intro</h2>
         <Prose markdown={data.home.intro} links={links} />

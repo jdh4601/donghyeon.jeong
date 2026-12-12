@@ -132,18 +132,40 @@ section {
 .home {
   padding-top: 0;
 }
-.hero figure {
-  margin: 0;
-}
-.hero img {
+.artwork img {
   width: 100%;
   aspect-ratio: 1.555;
   object-fit: contain;
 }
-.hero figcaption {
+.artwork figcaption {
   font-size: 10.4px;
   color: var(--muted);
   line-height: 1.6;
+  margin-top: 8px;
+  text-align: center;
+}
+.featured-article {
+  display: block;
+  margin-bottom: 48px;
+  text-align: center;
+}
+.featured-article img {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+}
+.featured-article h2 {
+  padding-top: 24px;
+  font-size: clamp(22.4px, 4vw, 32px);
+  text-underline-offset: 6px;
+  text-decoration-thickness: 1px;
+}
+.featured-article:hover h2,
+.featured-article:focus-visible h2 {
+  text-decoration-line: underline;
+}
+.featured-article time {
+  display: block;
   margin-top: 8px;
 }
 .text-section {
@@ -283,14 +305,12 @@ section {
 .profile-page > #intro {
   margin-top: 0;
 }
+.profile-page > .artwork + #intro,
 .profile-page > #about {
   margin-top: 64px;
 }
 .profile-page > h1:not(.sr-only) {
   margin-bottom: 28px;
-}
-.hero + .thoughts {
-  margin-top: 32px;
 }
 .principles {
   list-style: none;
@@ -348,6 +368,7 @@ section {
 .article-list a:hover > span {
   text-decoration-color: #999;
 }
+.featured-article time,
 .article-list time {
   font-size: 11.2px;
   white-space: nowrap;
@@ -509,13 +530,14 @@ section {
   .home {
     padding-top: 0;
   }
-  .hero figcaption {
+  .artwork figcaption {
     font-size: clamp(6.4px, 2.08vw, 8.8px);
     margin-top: 6px;
   }
-  .hero + .thoughts {
-    margin-top: 24px;
+  .featured-article {
+    margin-bottom: 32px;
   }
+  .profile-page > .artwork + #intro,
   .profile-page > #about {
     margin-top: 48px;
   }
@@ -635,11 +657,6 @@ section {
   }
 }
 
-/* User-confirmed refinements: centered artwork caption, no visible Intro heading. */
-.hero figcaption {
-  text-align: center;
-  white-space: nowrap;
-}
 .artwork-stage {
   position: relative;
 }
