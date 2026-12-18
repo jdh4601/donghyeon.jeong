@@ -1,9 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { getContent } from "@/lib/content";
+import { defaultShareImage, getContent, siteUrl } from "@/lib/content";
 import { Prose } from "@/components/prose";
-import { siteUrl } from "@/lib/content";
 
 export const dynamic = "force-dynamic";
 type Props = { params: Promise<{ slug: string }> };
@@ -29,7 +28,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     .slice(0, 150);
   const images = a.cover
     ? [{ url: new URL(a.cover.src, siteUrl()), alt: a.cover.alt }]
-    : undefined;
+    : [defaultShareImage()];
   return {
     title: a.title,
     description,
@@ -41,9 +40,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       images,
       ...(a.date ? { publishedTime: a.date } : {}),
     },
-    twitter: images
-      ? { card: "summary_large_image", title: a.title, description, images }
-      : undefined,
+    twitter: { card: "summary_large_image", title: a.title, description, images },
   };
 }
 export default async function ArticlePage({ params }: Props) {

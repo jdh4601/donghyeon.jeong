@@ -50,3 +50,12 @@ export function siteUrl() {
     "",
   );
 }
+
+export function defaultShareImage() {
+  return {
+    url: new URL("/mountain-view.jpg", siteUrl()),
+    width: 1254,
+    height: 710,
+    alt: "바위 위에 서서 구름에 둘러싸인 산을 바라보는 남자의 뒷모습",
+  };
+}

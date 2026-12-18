@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Analytics } from "@/components/analytics";
 import { Header } from "@/components/header";
+import { defaultShareImage } from "@/lib/content";
 import "./globals.css";
 
 const description = "무엇을 중요하게 여기고, 어디에 시간을 쓰는지 기록합니다.";
@@ -12,6 +13,7 @@ export const metadata: Metadata = {
     title: "Donghyeon Jeong",
     siteName: "Donghyeon Jeong",
     description,
+    images: [defaultShareImage()],
   },
   robots: process.env.NEXT_PUBLIC_SITE_URL
     ? { index: true, follow: true }
