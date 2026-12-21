@@ -5,11 +5,13 @@ import { useEffect, useRef } from "react";
 
 const columns = 120;
 const rows = 52;
-const pitch = 6;
-const size = 3;
+// Render at double resolution to keep the small circles smooth on retina screens.
+const scale = 2;
+const pitch = 6 * scale;
+const dotRadius = 1.7 * scale;
 const width = columns * pitch;
 const height = rows * pitch;
-const maxFall = 44;
+const maxFall = 44 * scale;
 
 type Drop = { x: number; y: number; start: number; distance: number };
 
@@ -19,6 +21,18 @@ const bayer = [
   [3, 11, 1, 9],
   [15, 7, 13, 5],
 ];
+
+function drawDot(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  color: string,
+) {
+  ctx.fillStyle = color;
+  ctx.beginPath();
+  ctx.arc(x, y, dotRadius, 0, Math.PI * 2);
+  ctx.fill();
+}
 
 function paintPortrait(ctx: CanvasRenderingContext2D, image: HTMLImageElement) {
   // Keep the figure in proportion and extend only the landscape on either side.
@@ -48,7 +62,7 @@ function paintPortrait(ctx: CanvasRenderingContext2D, image: HTMLImageElement) {
   const samples = ctx.getImageData(0, 0, columns, rows).data;
   ctx.fillStyle = "white";
   ctx.fillRect(0, 0, width, height);
-  const visible = new Set<number>();
+  const visible = new Map<number, string>();
   for (let row = 0; row < rows; row++) {
     for (let col = 0; col < columns; col++) {
       const index = row * columns + col;
@@ -67,9 +81,9 @@ function paintPortrait(ctx: CanvasRenderingContext2D, image: HTMLImageElement) {
       const threshold = (bayer[row % 4][col % 4] + 0.5) / 16;
       if (density <= threshold * edge + jitter * (1 - edge)) continue;
       const shade = Math.round(255 * (1 - (1 - tone) * Math.sqrt(edge)));
-      ctx.fillStyle = `rgb(${shade} ${shade} ${shade})`;
-      ctx.fillRect(col * pitch, row * pitch, size, size);
-      visible.add(index);
+      const color = `rgb(${shade} ${shade} ${shade})`;
+      drawDot(ctx, (col + 0.5) * pitch, (row + 0.5) * pitch, color);
+      visible.set(index, color);
     }
   }
   return visible;
@@ -88,10 +102,10 @@ export function PixelPortrait() {
     base.height = height;
     const buffer = base.getContext("2d");
     if (!ctx || !buffer) return;
-    let visible = new Set<number>();
+    let visible = new Map<number, string>();
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
-    let hover: { col: number; row: number } | null = null;
+    let pointer: { col: number; row: number; touch: boolean } | null = null;
     let nextDrop = 0;
 
     const drops = new Map<number, Drop>();
@@ -102,8 +116,8 @@ export function PixelPortrait() {
         frame = 0;
         return;
       }
-      if (hover && now >= nextDrop) {
-        scatter(hover.col, hover.row, now, 1);
+      if (pointer && now >= nextDrop) {
+        scatter(pointer.col, pointer.row, now, 2, pointer.touch ? 5 : 4);
         nextDrop = now + 65 + Math.random() * 45;
       }
       for (const [index, { x, y, start, distance }] of drops) {
@@ -113,26 +127,22 @@ export function PixelPortrait() {
           continue;
         }
         ctx.globalAlpha = 1 - t * t;
-        ctx.fillStyle = "white";
-        ctx.fillRect(x, y, size, size);
-        ctx.drawImage(
-          base,
-          x,
-          y,
-          size,
-          size,
-          x,
-          y + Math.round(distance * t * t),
-          size,
-          size,
-        );
+        const color = visible.get(index);
+        if (!color) continue;
+        drawDot(ctx, x, y, "white");
+        drawDot(ctx, x, y + distance * t * t, color);
       }
       ctx.globalAlpha = 1;
-      frame = drops.size || hover ? requestAnimationFrame(fall) : 0;
+      frame = drops.size || pointer ? requestAnimationFrame(fall) : 0;
     };
 
-    function scatter(cx: number, cy: number, now: number, count: number) {
-      const radius = 3;
+    function scatter(
+      cx: number,
+      cy: number,
+      now: number,
+      count: number,
+      radius: number,
+    ) {
       const nearby: number[] = [];
       for (let row = cy - radius; row <= cy + radius; row++) {
         for (let col = cx - radius; col <= cx + radius; col++) {
@@ -152,8 +162,8 @@ export function PixelPortrait() {
           1,
         );
         drops.set(index, {
-          x: (index % columns) * pitch,
-          y: Math.floor(index / columns) * pitch,
+          x: ((index % columns) + 0.5) * pitch,
+          y: (Math.floor(index / columns) + 0.5) * pitch,
           start: now,
           distance: maxFall * (0.5 + Math.random() * 0.5),
         });
@@ -161,7 +171,7 @@ export function PixelPortrait() {
     }
 
     function animate() {
-      if (!frame && visible.size && !motion.matches && (hover || drops.size))
+      if (!frame && visible.size && !motion.matches && (pointer || drops.size))
         frame = requestAnimationFrame(fall);
     }
 
@@ -171,8 +181,9 @@ export function PixelPortrait() {
       animate();
     };
     function point(event: PointerEvent) {
+      if (!event.isPrimary) return;
       const touch = event.pointerType === "touch";
-      if (touch !== (event.type === "pointerdown")) return;
+      if (touch && event.type !== "pointerdown" && !pointer?.touch) return;
       const bounds = image.getBoundingClientRect();
       const col = Math.floor(
         ((event.clientX - bounds.left) / bounds.width) * columns,
@@ -180,16 +191,26 @@ export function PixelPortrait() {
       const row = Math.floor(
         ((event.clientY - bounds.top) / bounds.height) * rows,
       );
-      if (touch) {
-        if (!motion.matches) scatter(col, row, performance.now(), 16);
-      } else {
-        hover = { col, row };
+      pointer = { col, row, touch };
+      if (touch && event.type === "pointerdown" && !motion.matches) {
+        scatter(col, row, performance.now(), 16, 5);
       }
       animate();
     }
     function leave() {
-      hover = null;
+      pointer = null;
       nextDrop = 0;
+    }
+    function endPointer(event: PointerEvent) {
+      if (
+        !event.isPrimary ||
+        (event.type === "pointerup" && event.pointerType === "mouse")
+      )
+        return;
+      leave();
+    }
+    function preventTouchMenu(event: MouseEvent) {
+      if (pointer?.touch) event.preventDefault();
     }
 
     image.addEventListener("load", refresh);
@@ -197,8 +218,10 @@ export function PixelPortrait() {
     image.addEventListener("pointerenter", point);
     image.addEventListener("pointermove", point);
     image.addEventListener("pointerdown", point);
-    image.addEventListener("pointerleave", leave);
-    image.addEventListener("pointercancel", leave);
+    image.addEventListener("pointerup", endPointer);
+    image.addEventListener("pointerleave", endPointer);
+    image.addEventListener("pointercancel", endPointer);
+    image.addEventListener("contextmenu", preventTouchMenu);
     window.addEventListener("blur", leave);
     motion.addEventListener("change", animate);
     return () => {
@@ -207,8 +230,10 @@ export function PixelPortrait() {
       image.removeEventListener("pointerenter", point);
       image.removeEventListener("pointermove", point);
       image.removeEventListener("pointerdown", point);
-      image.removeEventListener("pointerleave", leave);
-      image.removeEventListener("pointercancel", leave);
+      image.removeEventListener("pointerup", endPointer);
+      image.removeEventListener("pointerleave", endPointer);
+      image.removeEventListener("pointercancel", endPointer);
+      image.removeEventListener("contextmenu", preventTouchMenu);
       window.removeEventListener("blur", leave);
       motion.removeEventListener("change", animate);
     };
