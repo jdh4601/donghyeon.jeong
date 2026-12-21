@@ -7,7 +7,6 @@ import { useEffect } from "react";
 const items = [
   { href: "/", label: "Donghyeon Jeong" },
   { href: "/about", label: "about" },
-  { href: "/manifesto", label: "manifesto" },
 ];
 
 export function Header() {
@@ -16,7 +15,6 @@ export function Header() {
     if (pathname !== "/") return;
     function followLegacyLink() {
       const hash = window.location.hash;
-      if (hash === "#manifesto") window.location.replace("/manifesto");
       if (hash === "#intro" || hash === "#about")
         window.location.replace("/about");
     }

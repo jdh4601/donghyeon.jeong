@@ -17,15 +17,6 @@ export function readProfile(
   if (!about || !about[1].trim() || !about[2].trim())
     throw Error("About.md requires an introduction followed by ## About");
 
-  const manifesto = read("Manifesto")
-    .markdown.trim()
-    .split(/\n(?=\d+\. )/)
-    .map((item) => {
-      const pair = /^\d+\. ([^\r\n]+)\r?\n[ \t]*(.+)$/s.exec(item.trim());
-      if (!pair || !pair[2].trim())
-        throw Error("Each manifesto item needs English and Korean lines");
-      return { en: pair[1].trim(), ko: pair[2].trim() };
-    });
   const art = read("Artwork");
   const field = z.string().trim().min(1);
   const artwork = z
@@ -58,7 +49,6 @@ export function readProfile(
   return {
     intro: render(aboutFile, about[1].trim()),
     about: render(aboutFile, about[2].trim()),
-    manifesto,
     image,
     caption: artwork.originalCaption,
     artwork: { ...artwork, description: description.join("\n").trim() },

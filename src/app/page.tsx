@@ -1,42 +1,19 @@
-import Image from "next/image";
 import Link from "next/link";
+import { PixelPortrait } from "@/components/pixel-portrait";
 import { getContent } from "@/lib/content";
 import { sortArticles } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 export default async function Home() {
   const data = await getContent();
-  const [latest, ...articles] = sortArticles(data.articles);
+  const articles = sortArticles(data.articles);
   return (
     <main id="main" className="home content-column">
       <h1 id="top" className="sr-only">
         Donghyeon Jeong
       </h1>
+      <PixelPortrait />
       <section id="thoughts" aria-label="글 목록">
-        {latest && (
-          <Link
-            className="featured-article"
-            href={"/thoughts/" + latest.slug}
-            aria-labelledby="featured-article-title"
-          >
-            {latest.cover && (
-              <Image
-                src={latest.cover.src}
-                alt={latest.cover.alt}
-                width={1280}
-                height={720}
-                preload
-                sizes="(max-width: 359px) calc(92vw - 37px), (max-width: 765px) calc(92vw - 44px), 660px"
-              />
-            )}
-            <h2 id="featured-article-title">{latest.title}</h2>
-            {latest.date && (
-              <time dateTime={latest.date}>
-                {latest.date.replaceAll("-", ". ")}
-              </time>
-            )}
-          </Link>
-        )}
         <ul className="article-list">
           {articles.map((a) => (
             <li key={a.id}>

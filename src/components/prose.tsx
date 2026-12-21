@@ -9,7 +9,6 @@ import { compactId } from "@/lib/types";
 const anchors: Record<string, string> = {
   "40b0690db3a6806ba953d52476906787": "/about",
   "40b0690db3a6804fb3acd7aab2139fb0": "/about#about",
-  "40b0690db3a680db8423f227b94cbb71": "/manifesto",
   "40b0690db3a680788c24fd1222e3e3f5": "/#thoughts",
 };
 function mapLink(href: string, links: Record<string, string>) {

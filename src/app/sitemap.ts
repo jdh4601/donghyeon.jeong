@@ -6,7 +6,6 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   return [
     { url: siteUrl() },
     { url: `${siteUrl()}/about` },
-    { url: `${siteUrl()}/manifesto` },
     ...data.articles
       .filter((a) => a.published)
       .map((a) => ({

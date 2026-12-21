@@ -9,14 +9,12 @@ test("home serves the real content and all listed articles are reachable", async
   assert.doesNotMatch(html, /class="artwork"/);
   assert.match(html, /id="thoughts"/);
   assert.doesNotMatch(html, /class="(?:bio-panel|principles)"/);
-  for (const [path, panel] of [
-    ["/about", "bio-panel"],
-    ["/manifesto", "principles"],
-  ]) {
-    const page = await fetch(base + path);
-    assert.equal(page.status, 200);
-    assert.ok((await page.text()).includes(`class="${panel}"`));
-  }
+  assert.doesNotMatch(html, /href="\/manifesto"/);
+  const about = await fetch(base + "/about");
+  assert.equal(about.status, 200);
+  const aboutHtml = await about.text();
+  assert.match(aboutHtml, /class="bio-panel"/);
+  assert.doesNotMatch(aboutHtml, /href="\/manifesto"/);
   const links = [
     ...new Set(
       [...html.matchAll(/href="(\/thoughts\/[^"#?]+)"/g)].map((m) => m[1]),
@@ -36,39 +34,26 @@ test("home serves the real content and all listed articles are reachable", async
     }
   }
 });
-test("home features the latest article and uses its own cover", async () => {
+test("the profile is the only home image and every article uses the same list", async () => {
   const html = await (await fetch(base)).text();
-  const featured = html.match(
-    /<a\b[^>]*class="featured-article"[^>]*>[\s\S]*?<\/a>/,
-  )?.[0];
-  assert.ok(featured);
-  const link = featured.match(/href="(\/thoughts\/[^"]+)"/)?.[1];
-  const title = featured.match(
-    /<h2 id="featured-article-title">([^<]+)<\/h2>/,
-  )?.[1];
-  assert.ok(link);
-  assert.ok(title);
-  const latestDate = featured.match(/<time dateTime="([^"]+)"/i)?.[1];
-  const remaining = html.match(/<ul class="article-list">[\s\S]*?<\/ul>/)?.[0];
-  assert.ok(remaining);
-  assert.ok(!remaining.includes(`href="${link}"`));
-  for (const [, date] of remaining.matchAll(/<time dateTime="([^"]+)"/gi)) {
-    assert.ok(latestDate && date <= latestDate);
-  }
-  const article = await (await fetch(base + link)).text();
-  assert.ok(article.includes(`<h1>${title}</h1>`));
-  const cover = article.match(/<img class="article-cover" src="([^"]+)"/)?.[1];
-  const thumbnail = featured.match(/<img\b[^>]* src="([^"]+)"/)?.[1];
-  if (cover) {
-    assert.ok(thumbnail);
-    const image = new URL(thumbnail.replaceAll("&amp;", "&"), base);
-    assert.equal(image.searchParams.get("url") ?? image.pathname, cover);
-    const response = await fetch(image);
-    assert.equal(response.status, 200);
-    assert.match(response.headers.get("content-type") ?? "", /^image\//);
-  } else {
-    assert.equal(thumbnail, undefined);
-  }
+  const images = html.match(/<img\b[^>]*>/g) ?? [];
+  assert.equal(images.length, 1);
+  assert.match(decodeURIComponent(images[0]), /\/images\/profile\.png/);
+  assert.ok(html.indexOf(images[0]) < html.indexOf('id="thoughts"'));
+  const list = html.match(/<ul class="article-list">[\s\S]*?<\/ul>/)?.[0];
+  assert.ok(list);
+  assert.doesNotMatch(html, /class="featured-article"/);
+  const dates = [...list.matchAll(/<time dateTime="([^"]+)"/gi)].map(
+    (m) => m[1],
+  );
+  assert.ok(dates.length > 0);
+  assert.deepEqual(dates, dates.toSorted().reverse());
+});
+
+test("old manifesto links lead to the home page", async () => {
+  const response = await fetch(base + "/manifesto", { redirect: "manual" });
+  assert.equal(response.status, 307);
+  assert.equal(response.headers.get("location"), "/");
 });
 test("unknown and unpublished paths return 404", async () => {
   assert.equal(
@@ -103,5 +88,6 @@ test("sitemap contains the expected site and article URLs", async () => {
   const count = new Set(
     [...home.matchAll(/href="(\/thoughts\/[^"]+)"/g)].map((m) => m[1]),
   ).size;
-  assert.equal((text.match(/<loc>/g) ?? []).length, 3 + count);
+  assert.doesNotMatch(text, /\/manifesto/);
+  assert.equal((text.match(/<loc>/g) ?? []).length, 2 + count);
 });
