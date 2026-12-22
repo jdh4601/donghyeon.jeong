@@ -141,6 +141,11 @@ section {
   width: 100%;
   pointer-events: none;
 }
+@media (scripting: enabled) {
+  .pixel-portrait:has(canvas:not([hidden])) {
+    background: white;
+  }
+}
 .artwork img {
   width: 100%;
   aspect-ratio: 1.555;
