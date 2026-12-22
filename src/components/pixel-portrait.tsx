@@ -38,7 +38,12 @@ function paintPortrait(ctx: CanvasRenderingContext2D, image: HTMLImageElement) {
   // Keep the figure in proportion and extend only the landscape on either side.
   const landscape = 40;
   const sampleHeight = rows / 0.65;
-  ctx.imageSmoothingQuality = "high";
+  const sample = document.createElement("canvas");
+  sample.width = columns;
+  sample.height = rows;
+  const reader = sample.getContext("2d", { willReadFrequently: true });
+  if (!reader) return null;
+  reader.imageSmoothingQuality = "high";
   for (const [from, span, left, cells] of [
     [0, 0.25, 0, landscape],
     [0.25, 0.5, landscape, columns - 2 * landscape],
@@ -46,20 +51,27 @@ function paintPortrait(ctx: CanvasRenderingContext2D, image: HTMLImageElement) {
   ]) {
     // Scale the full responsive image so srcset density cannot shift the crop.
     const sampleWidth = cells / span;
-    ctx.save();
-    ctx.beginPath();
-    ctx.rect(left, 0, cells, rows);
-    ctx.clip();
-    ctx.drawImage(
+    reader.save();
+    reader.beginPath();
+    reader.rect(left, 0, cells, rows);
+    reader.clip();
+    reader.drawImage(
       image,
       left - from * sampleWidth,
       -sampleHeight * 0.13,
       sampleWidth,
       sampleHeight,
     );
-    ctx.restore();
+    reader.restore();
   }
-  const samples = ctx.getImageData(0, 0, columns, rows).data;
+  const samples = reader.getImageData(0, 0, columns, rows).data;
+  // The source is opaque. Reject incomplete draws and solid black readbacks.
+  let hasContrast = false;
+  for (let i = 0; i < samples.length; i += 4) {
+    if (!samples[i + 3]) return null;
+    if (samples[i] !== samples[0]) hasContrast = true;
+  }
+  if (!hasContrast) return null;
   ctx.fillStyle = "white";
   ctx.fillRect(0, 0, width, height);
   const visible = new Map<number, string>();
@@ -175,10 +187,30 @@ export function PixelPortrait() {
         frame = requestAnimationFrame(fall);
     }
 
-    const refresh = () => {
-      visible = paintPortrait(buffer, image);
-      ctx.drawImage(base, 0, 0);
-      animate();
+    let revision = 0;
+    let retry = 0;
+    const refresh = async () => {
+      const current = ++revision;
+      cancelAnimationFrame(retry);
+      try {
+        await image.decode();
+      } catch {
+        // A responsive source change can interrupt decoding.
+        return;
+      }
+      const paint = (remaining: number) => {
+        if (current !== revision) return;
+        const dots = paintPortrait(buffer, image);
+        if (!dots) {
+          if (remaining > 0)
+            retry = requestAnimationFrame(() => paint(remaining - 1));
+          return;
+        }
+        visible = dots;
+        ctx.drawImage(base, 0, 0);
+        animate();
+      };
+      paint(2);
     };
     function point(event: PointerEvent) {
       if (!event.isPrimary) return;
@@ -225,6 +257,8 @@ export function PixelPortrait() {
     window.addEventListener("blur", leave);
     motion.addEventListener("change", animate);
     return () => {
+      revision++;
+      cancelAnimationFrame(retry);
       cancelAnimationFrame(frame);
       image.removeEventListener("load", refresh);
       image.removeEventListener("pointerenter", point);

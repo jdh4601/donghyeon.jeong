@@ -136,11 +136,6 @@ section {
   -webkit-touch-callout: none;
   user-select: none;
 }
-@media (scripting: enabled) {
-  .pixel-portrait img {
-    opacity: 0;
-  }
-}
 .pixel-portrait canvas {
   position: absolute;
   inset: 0;
