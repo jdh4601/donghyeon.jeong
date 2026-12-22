@@ -281,7 +281,7 @@ export function PixelPortrait() {
         alt="바위 위에 서서 안개에 잠긴 산을 바라보는 남자의 뒷모습을 담은 흑백 픽셀화"
         width={1254}
         height={1254}
-        style={{ aspectRatio: `${width} / ${height}` }}
+        style={{ aspectRatio: `${width} / ${height}`, opacity: 0 }}
         sizes="(max-width: 767px) 100vw, 720px"
         preload
         draggable={false}
