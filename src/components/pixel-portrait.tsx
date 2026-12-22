@@ -113,7 +113,10 @@ export function PixelPortrait() {
     base.width = width;
     base.height = height;
     const buffer = base.getContext("2d");
-    if (!ctx || !buffer) return;
+    const fallback = () => {
+      canvas.hidden = true;
+    };
+    if (!ctx || !buffer) return fallback();
     let visible = new Map<number, string>();
     const motion = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
@@ -187,6 +190,37 @@ export function PixelPortrait() {
         frame = requestAnimationFrame(fall);
     }
 
+    const reveal = (dots: Map<number, string>) => {
+      const order = Array.from(dots.keys());
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [order[i], order[j]] = [order[j], order[i]];
+      }
+      let drawn = 0;
+      const start = performance.now();
+      const step = (now: number) => {
+        const progress = Math.max(0, (now - start) / 800);
+        if (motion.matches || progress >= 1) {
+          ctx.drawImage(base, 0, 0);
+          frame = 0;
+          animate();
+          return;
+        }
+        const count = Math.floor(progress * order.length);
+        while (drawn < count) {
+          const index = order[drawn++];
+          drawDot(
+            ctx,
+            ((index % columns) + 0.5) * pitch,
+            (Math.floor(index / columns) + 0.5) * pitch,
+            dots.get(index)!,
+          );
+        }
+        frame = requestAnimationFrame(step);
+      };
+      frame = requestAnimationFrame(step);
+    };
+
     let revision = 0;
     let retry = 0;
     const refresh = async () => {
@@ -195,7 +229,7 @@ export function PixelPortrait() {
       try {
         await image.decode();
       } catch {
-        // A responsive source change can interrupt decoding.
+        if (current === revision && !visible.size) fallback();
         return;
       }
       const paint = (remaining: number) => {
@@ -204,9 +238,18 @@ export function PixelPortrait() {
         if (!dots) {
           if (remaining > 0)
             retry = requestAnimationFrame(() => paint(remaining - 1));
+          else if (!visible.size) fallback();
           return;
         }
+        const first = !visible.size && !canvas.hidden;
+        canvas.hidden = false;
         visible = dots;
+        if (first && !motion.matches) {
+          reveal(dots);
+          return;
+        }
+        cancelAnimationFrame(frame);
+        frame = 0;
         ctx.drawImage(base, 0, 0);
         animate();
       };
@@ -245,7 +288,9 @@ export function PixelPortrait() {
       if (pointer?.touch) event.preventDefault();
     }
 
+    image.addEventListener("error", fallback);
     image.addEventListener("load", refresh);
+    if (image.complete && !image.naturalWidth) fallback();
     if (image.complete && image.naturalWidth) refresh();
     image.addEventListener("pointerenter", point);
     image.addEventListener("pointermove", point);
@@ -260,6 +305,7 @@ export function PixelPortrait() {
       revision++;
       cancelAnimationFrame(retry);
       cancelAnimationFrame(frame);
+      image.removeEventListener("error", fallback);
       image.removeEventListener("load", refresh);
       image.removeEventListener("pointerenter", point);
       image.removeEventListener("pointermove", point);
@@ -281,7 +327,7 @@ export function PixelPortrait() {
         alt="바위 위에 서서 안개에 잠긴 산을 바라보는 남자의 뒷모습을 담은 흑백 픽셀화"
         width={1254}
         height={1254}
-        style={{ aspectRatio: `${width} / ${height}` }}
+        style={{ aspectRatio: `${width} / ${height}`, opacity: 0 }}
         sizes="(max-width: 767px) 100vw, 720px"
         preload
         draggable={false}

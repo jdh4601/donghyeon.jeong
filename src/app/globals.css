@@ -127,12 +127,11 @@ section {
 }
 .pixel-portrait {
   position: relative;
+  background: white url("/images/profile-dots.png") center / 100% 100% no-repeat;
   margin: clamp(8px, 2.2vw, 32px) auto clamp(24px, 3.3vw, 44px);
 }
 .pixel-portrait img {
   width: 100%;
-  object-fit: cover;
-  filter: grayscale(1);
   -webkit-touch-callout: none;
   user-select: none;
 }
@@ -141,6 +140,11 @@ section {
   inset: 0;
   width: 100%;
   pointer-events: none;
+}
+@media (scripting: enabled) {
+  .pixel-portrait:has(canvas:not([hidden])) {
+    background: white;
+  }
 }
 .artwork img {
   width: 100%;
