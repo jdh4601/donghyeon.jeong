@@ -126,24 +126,20 @@ section {
   color: var(--ink);
 }
 .pixel-portrait {
-  position: relative;
+  aspect-ratio: 120 / 52;
   background: white url("/images/profile-dots.png") center / 100% 100% no-repeat;
   margin: clamp(8px, 2.2vw, 32px) auto clamp(24px, 3.3vw, 44px);
 }
-.pixel-portrait img {
+.pixel-portrait canvas:not([hidden]) {
+  display: block;
+  background: white;
   width: 100%;
   -webkit-touch-callout: none;
   user-select: none;
 }
-.pixel-portrait canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  pointer-events: none;
-}
-@media (scripting: enabled) {
-  .pixel-portrait:has(canvas:not([hidden])) {
-    background: white;
+@media (scripting: none) {
+  .pixel-portrait canvas:not([hidden]) {
+    background: transparent;
   }
 }
 .artwork img {
